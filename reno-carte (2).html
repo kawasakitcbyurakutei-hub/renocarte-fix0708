@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物件リノベカルテ — ORGAN CRAFT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F5F1;
+    --paper-deep:#EFEDE6;
+    --ink:#23271F;
+    --ink-soft:#5B5B52;
+    --line:#DBD8CC;
+    --card:#FFFFFF;
+    --moss:#1E3A5C;
+    --moss-deep:#132840;
+    --moss-bg:#E7ECF1;
+    --ok:#3F6B4E;
+    --ok-bg:#E8F0E9;
+    --ng:#A23B2E;
+    --ng-bg:#F6E7E4;
+    --caution:#B0812A;
+    --caution-bg:#F5EBD6;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(35,39,31,0.06),0 1px 10px rgba(35,39,31,0.04);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:"Zen Kaku Gothic New",'Hiragino Kaku Gothic ProN',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.6;
+    padding-bottom:96px;
+  }
+  h1,h2,h3,.serif{font-family:"Shippori Mincho",serif;}
+
+  /* header */
+  header.top{
+    background:var(--moss);
+    color:#F3F1E7;
+    padding:28px 20px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .eyebrow{
+    font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+    color:#B9C6D6; margin:0 0 6px;
+  }
+  header.top h1{font-size:26px; margin:0 0 4px; font-weight:700; letter-spacing:.02em;}
+  header.top p.sub{margin:0; font-size:12.5px; color:#BFCADA;}
+
+  .basic-row{
+    display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;
+  }
+  .basic-field{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.22);
+    border-radius:8px;
+    padding:8px 12px;
+    flex:1; min-width:150px;
+  }
+  .basic-field label{display:block; font-size:10.5px; color:#B9C6D6; margin-bottom:3px;}
+  .basic-field input{
+    background:transparent; border:none; color:#fff; font-size:14px; width:100%;
+    font-family:inherit;
+  }
+  .basic-field input::placeholder{color:rgba(255,255,255,0.4);}
+  .basic-field input:focus{outline:none;}
+
+  .disclaimer{
+    max-width:880px; margin:14px auto 0; padding:10px 16px;
+    font-size:12px; color:var(--ink-soft); background:var(--paper-deep);
+    border:1px solid var(--line); border-radius:8px;
+  }
+
+  /* section nav */
+  nav.sectionnav{
+    position:sticky; top:0; z-index:20;
+    background:rgba(246,245,241,0.94);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    display:flex; gap:2px; overflow-x:auto;
+    padding:8px 12px;
+  }
+  nav.sectionnav a{
+    flex:0 0 auto;
+    font-size:12px; color:var(--ink-soft); text-decoration:none;
+    padding:6px 12px; border-radius:20px; white-space:nowrap;
+    border:1px solid transparent;
+  }
+  nav.sectionnav a:hover{border-color:var(--line); color:var(--ink);}
+
+  main{max-width:880px; margin:0 auto; padding:22px 16px 0;}
+
+  section.card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:22px 20px 24px;
+    margin-bottom:18px;
+    scroll-margin-top:56px;
+  }
+  .sec-head{display:flex; align-items:baseline; gap:10px; margin-bottom:4px;}
+  .sec-num{
+    font-family:"Shippori Mincho",serif; font-size:13px; color:#96A3B4;
+    border:1px solid var(--line); border-radius:20px; padding:2px 10px;
+  }
+  .sec-head h2{font-size:19px; margin:0; font-weight:700;}
+  .sec-note{font-size:12px; color:var(--ink-soft); margin:2px 0 16px;}
+
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12.5px; color:var(--ink-soft); margin-bottom:5px;}
+  .field input[type=text], .field input[type=number], .field input[type=url], .field select, .field textarea{
+    width:100%; font-family:inherit; font-size:14.5px; color:var(--ink);
+    padding:9px 11px; border:1px solid var(--line); border-radius:7px;
+    background:#FDFCFA;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none; border-color:var(--moss); background:#fff;
+  }
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px 14px;}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr;}}
+
+  /* renovation freedom items */
+  .subgroup{margin-bottom:6px;}
+  .subgroup h3{
+    font-size:13px; color:var(--moss-deep); margin:18px 0 8px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .subgroup h3::before{content:"●"; font-size:9px; color:#96A3B4;}
+  .subgroup:first-of-type h3{margin-top:2px;}
+
+  .item{
+    border:1px solid var(--line); border-radius:9px;
+    padding:12px 13px; margin-bottom:9px; background:#FDFCFA;
+  }
+  .item-top{
+    display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;
+  }
+  .item-label{font-size:14px; font-weight:500;}
+  .item-hint{font-size:11.5px; color:#9A9584; margin-top:2px;}
+  .stamps{display:flex; gap:6px; flex:0 0 auto;}
+  .stamp{
+    width:38px; height:38px; border-radius:50%;
+    border:1.6px solid var(--line); background:#fff;
+    font-family:"Shippori Mincho",serif; font-size:16px; font-weight:700;
+    color:#B7B3A4; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:transform .12s ease, border-color .12s ease, color .12s ease, background .12s ease;
+  }
+  .stamp:hover{transform:translateY(-1px);}
+  .stamp[data-v="ok"].active{background:var(--ok-bg); border-color:var(--ok); color:var(--ok);}
+  .stamp[data-v="ng"].active{background:var(--ng-bg); border-color:var(--ng); color:var(--ng);}
+  .stamp[data-v="caution"].active{background:var(--caution-bg); border-color:var(--caution); color:var(--caution);}
+  .item-memo{
+    margin-top:9px;
+  }
+  .item-memo input{
+    width:100%; font-size:13px; padding:7px 10px; border:1px dashed var(--line);
+    border-radius:6px; background:transparent; font-family:inherit; color:var(--ink);
+  }
+  .item-memo input::placeholder{color:#B4B0A2;}
+  .field input::placeholder, .field textarea::placeholder{color:#A8A392; font-style:normal;}
+  .basic-field input::placeholder{font-style:normal;}
+  .item-memo input:focus{outline:none; border-style:solid; border-color:var(--moss); background:#fff;}
+
+  /* checklist (section 3) */
+  .chiplist{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
+  .chip{
+    border:1px solid var(--line); border-radius:20px; padding:8px 14px;
+    font-size:13px; cursor:pointer; background:#fff; color:var(--ink-soft);
+    display:flex; align-items:center; gap:6px; user-select:none;
+  }
+  .chip .dot{width:7px; height:7px; border-radius:50%; background:var(--line);}
+  .chip.active{border-color:var(--caution); color:var(--caution-bg); background:var(--caution-bg); color:#7A5A17;}
+  .chip.active .dot{background:var(--caution);}
+  .chip .hint{font-size:10.5px; color:#B4B0A2;}
+
+  /* total calc */
+  .total-box{
+    background:var(--paper-deep); border:1px solid var(--line); border-radius:8px;
+    padding:12px 14px; display:flex; justify-content:space-between; align-items:baseline; margin-top:4px;
+  }
+  .total-box span.label{font-size:12.5px; color:var(--ink-soft);}
+  .total-box span.value{font-family:"Shippori Mincho",serif; font-size:20px; font-weight:700; color:var(--moss-deep);}
+
+  /* overall rating (section5) */
+  .rating-row{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .rating-btn{
+    flex:1; min-width:110px; border:1.6px solid var(--line); border-radius:9px;
+    padding:12px 8px; text-align:center; cursor:pointer; background:#fff;
+  }
+  .rating-btn .mark{font-family:"Shippori Mincho",serif; font-size:20px; display:block; margin-bottom:3px; color:#B7B3A4;}
+  .rating-btn .txt{font-size:11.5px; color:var(--ink-soft);}
+  .rating-btn.active{border-color:var(--moss); background:var(--moss-bg);}
+  .rating-btn.active .mark{color:var(--moss-deep);}
+  .rating-btn.active .txt{color:var(--moss-deep);}
+
+  footer.note{
+    max-width:880px; margin:8px auto 0; padding:14px 20px; font-size:12px; color:var(--ink-soft);
+  }
+  footer.note p{margin:3px 0;}
+
+  /* save bar */
+  .savebar{
+    position:fixed; bottom:0; left:0; right:0; z-index:30;
+    background:rgba(246,245,241,0.95); backdrop-filter:blur(6px);
+    border-top:1px solid var(--line);
+    display:flex; justify-content:center; gap:10px; padding:10px 16px;
+  }
+  .btn-save{
+    background:var(--moss); color:#F3F1E7; border:none; border-radius:8px;
+    padding:12px 22px; font-size:14.5px; font-weight:700; cursor:pointer;
+    font-family:inherit; display:flex; align-items:center; gap:8px;
+    box-shadow:var(--shadow);
+  }
+  .btn-save:hover{background:var(--moss-deep);}
+  .kbd{
+    font-family:inherit; font-size:10.5px; background:rgba(255,255,255,0.18);
+    padding:2px 6px; border-radius:4px; border:1px solid rgba(255,255,255,0.3);
+  }
+  .toast{
+    position:fixed; bottom:76px; left:50%; transform:translateX(-50%) translateY(10px);
+    background:var(--moss-deep); color:#F3F1E7; padding:9px 16px; border-radius:8px;
+    font-size:13px; opacity:0; pointer-events:none; transition:all .25s ease; z-index:40;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* ---- print / PDF: keep it compact ---- */
+  @media print{
+    @page{ size:A4; margin:10mm 12mm; }
+    html,body{ background:#fff; padding-bottom:0; line-height:1.42; }
+    header.top{ padding:12px 14px 10px; }
+    header.top h1{ font-size:19px; margin-bottom:2px; }
+    header.top p.sub{ font-size:10.5px; }
+    .basic-row{ margin-top:10px; gap:8px; }
+    .basic-field{ padding:5px 10px; }
+    .disclaimer{ padding:6px 12px; font-size:10px; margin-top:8px; }
+    nav.sectionnav, .savebar, .toast{ display:none !important; }
+    main{ padding:10px 10px 0; max-width:100%; }
+    section.card{
+      box-shadow:none; border:1px solid #CFCBBC; padding:12px 14px 14px;
+      margin-bottom:10px; break-inside:avoid; page-break-inside:avoid;
+    }
+    .sec-head h2{ font-size:15px; }
+    .sec-num{ font-size:11px; padding:1px 8px; }
+    .sec-note{ font-size:10.5px; margin-bottom:10px; }
+    .field{ margin-bottom:8px; }
+    .field label{ font-size:11px; margin-bottom:3px; }
+    .field input, .field select, .field textarea{ padding:5px 8px; font-size:12.5px; }
+    .grid2{ gap:6px 10px; }
+    .subgroup h3{ margin:10px 0 6px; font-size:12px; }
+    .subgroup:first-of-type h3{ margin-top:0; }
+    .item{ padding:8px 10px; margin-bottom:6px; break-inside:avoid; page-break-inside:avoid; }
+    .item-label{ font-size:12.5px; }
+    .item-hint{ font-size:10px; }
+    .stamp{ width:26px; height:26px; font-size:12px; border-width:1.2px; }
+    .stamps{ gap:4px; }
+    .item-memo{ margin-top:6px; }
+    .item-memo input{ font-size:11.5px; padding:4px 8px; }
+    .chiplist{ gap:6px; margin-bottom:10px; }
+    .chip{ padding:5px 11px; font-size:11.5px; }
+    .total-box{ padding:8px 12px; }
+    .total-box span.value{ font-size:16px; }
+    .rating-row{ gap:6px; margin-bottom:10px; }
+    .rating-btn{ padding:8px 6px; min-width:0; }
+    .rating-btn .mark{ font-size:16px; margin-bottom:1px; }
+    .rating-btn .txt{ font-size:10px; }
+    footer.note{ padding:8px 10px; font-size:10px; }
+    footer.note p{ margin:2px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <p class="eyebrow">ORGAN CRAFT — 現地調査記録シート</p>
+  <h1>物件リノベカルテ</h1>
+  <p class="sub">本シートは現地調査時点での暫定評価です。</p>
+  <div class="basic-row">
+    <div class="basic-field">
+      <label>調査日</label>
+      <input type="date" id="f-date">
+    </div>
+    <div class="basic-field">
+      <label>オルガンクラフト担当</label>
+      <input type="text" id="f-staff" placeholder="例：山田 太郎">
+    </div>
+  </div>
+</header>
+
+<nav class="sectionnav">
+  <a href="#sec1">01 概要</a>
+  <a href="#sec2">02 自由度</a>
+  <a href="#sec3">03 注意点</a>
+  <a href="#sec4">04 予算</a>
+  <a href="#sec5">05 コメント</a>
+</nav>
+
+<main>
+
+  <!-- 1. 物件概要 -->
+  <section class="card" id="sec1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>物件概要</h2></div>
+    <div class="grid2">
+      <div class="field"><label>物件名</label><input type="text" id="p-name" placeholder="例：〇〇マンション 3階"></div>
+      <div class="field"><label>所在地</label><input type="text" id="p-address" placeholder="例：横浜市西区北幸1-1-1"></div>
+      <div class="field"><label>価格（万円）</label><input type="number" id="p-price" placeholder="例：3500"></div>
+      <div class="field"><label>専有面積（㎡）</label><input type="number" id="p-area" placeholder="例：65.40"></div>
+      <div class="field"><label>築年数（年）</label><input type="number" id="p-age" placeholder="例：18"></div>
+      <div class="field">
+        <label>構造</label>
+        <select id="p-structure">
+          <option value="">選択してください</option>
+          <option>RC造（ラーメン）</option>
+          <option>RC造（壁式）</option>
+          <option>SRC造</option>
+          <option>鉄骨造</option>
+          <option>木造</option>
+        </select>
+      </div>
+      <div class="field"><label>階数／総階数</label><input type="text" id="p-floor" placeholder="例：3階／5階建"></div>
+      <div class="field"><label>向き</label><input type="text" id="p-direction" placeholder="例：南向き"></div>
+      <div class="field"><label>仲介会社・ご担当者様</label><input type="text" id="p-agent" placeholder="例：〇〇不動産 佐藤様"></div>
+      <div class="field" style="grid-column:1 / -1;"><label>物件URL／物件番号</label><input type="text" id="p-url" placeholder="例：https://... または管理番号1234"></div>
+    </div>
+  </section>
+
+  <!-- 2. リノベ自由度 -->
+  <section class="card" id="sec2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>リノベ自由度</h2></div>
+    <p class="sec-note">各項目を ○ できる ／ △ 条件次第 ／ × 難しい で判定し、必要に応じてメモを残してください。</p>
+
+    <div class="subgroup" data-group="配管">
+      <h3>配管</h3>
+      <div class="item" data-key="r-pipe-renew">
+        <div class="item-top">
+          <div><div class="item-label">配管更新必要か？</div><div class="item-hint">＊築年数〇〇年経過は更新おすすめ、鉄管か？</div></div>
+          <div class="stamps"></div>
+        </div>
+        <div class="item-memo"><input type="text" placeholder="メモ（任意）"></div>
+      </div>
+      <div class="item" data-key="r-floor-relay">
+        <div class="item-top"><div class="item-label">床を組み替えられるか？</div><div class="stamps"></div></div>
+        <div class="item-memo"><input type="text" placeholder="メモ（任意）"></div>
+      </div>
+      <div class="item" data-key="r-ceiling">
+        <div class="item-top"><div class="item-label">天井を上げられるか？</div><div class="stamps"></div></div>
+        <div class="item-memo"><input type="text" placeholder="メモ（任意）"></div>
+      </div>
+      <div class="item" data-key="r-electric">
+        <div class="item-top"><div class="item-label">電気容量に余裕あるか？</div><div class="stamps"></div></div>
+        <div class="item-memo"><input type="text" placeholder="メモ（任意）"></div>
+      </div>
+    </div>
+
+    <div class="subgroup" data-group="間取り">
+      <h3>間取り</h3>
+      <div class="item" data-key="r-wall-change">
+        <div class="item-top">
+          <div><div class="item-label">間仕切り変更可能か？</div><div class="item-hint">＊梁、柱がLDKに与える影響</div></div>
+          <div class="stamps"></div>
+        </div>
+        <div class="item-memo"><input type="text" placeholder="メモ（任意）"></div>
+      </div>
+      <div class="item" data-key="r-entrance">
+        <div class="item-top"><div class="item-label">玄関を広げられるか？</div><div class="stamps"></div></div>
+        <div class="item-memo"><input type="text" placeholder="メモ（任意）"></div>
+      </div>
+      <div class="item" data-key="r-kitchen">
+        <div class="item-top"><div class="item-label">対面キッチン化は可能？</div><div class="stamps"></div></div>
+        <div class="item-memo"><input type="text" placeholder="メモ（任意）"></div>
+      </div>
+      <div class="item" data-key="r-flow">
+        <div class="item-top"><div class="item-label">回遊動線の実現は可能？</div><div class="stamps"></div></div>
+        <div class="item-memo"><input type="text" placeholder="メモ（任意）"></div>
+      </div>
+      <div class="item" data-key="r-storage">
+        <div class="item-top">
+          <div><div class="item-label">収納改善は可能？</div><div class="item-hint">＊ウォークイン、パントリー化可能か</div></div>
+          <div class="stamps"></div>
+        </div>
+        <div class="item-memo"><input type="text" placeholder="メモ（任意）"></div>
+      </div>
+      <div class="item" data-key="r-ldk">
+        <div class="item-top"><div class="item-label">LDK拡張や一体化は可能？</div><div class="stamps"></div></div>
+        <div class="item-memo"><input type="text" placeholder="メモ（任意）"></div>
+      </div>
+    </div>
+
+    <div class="subgroup" data-group="水回り">
+      <h3>水回り</h3>
+      <div class="item" data-key="r-bath">
+        <div class="item-top"><div class="item-label">浴室サイズアップ可能？</div><div class="stamps"></div></div>
+        <div class="item-memo"><input type="text" placeholder="メモ（任意）"></div>
+      </div>
+      <div class="item" data-key="r-washroom">
+        <div class="item-top"><div class="item-label">洗面・トイレ移動可能？</div><div class="stamps"></div></div>
+        <div class="item-memo"><input type="text" placeholder="メモ（任意）"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 物件注意点 -->
+  <section class="card" id="sec3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>物件注意点</h2></div>
+    <p class="sec-note">該当する項目をタップして選択してください。</p>
+    <div class="chiplist" id="cautionlist">
+      <div class="chip" data-key="c-rule">管理規約注意必要<span class="dot"></span></div>
+      <div class="chip" data-key="c-insulation">断熱改善余地<span class="dot"></span></div>
+      <div class="chip" data-key="c-aircon">エアコン全室設置制限あり<span class="dot"></span></div>
+      <div class="chip" data-key="c-flooring">フローリング制限あり<span class="dot"></span></div>
+      <div class="chip" data-key="c-step">床段差あり<span class="dot"></span></div>
+      <div class="chip" data-key="c-waterloc">水回り移動制限あり<span class="dot"></span></div>
+      <div class="chip" data-key="c-asbestos">アスベスト <span class="hint">（＊2006年以降は対象外）</span><span class="dot"></span></div>
+    </div>
+    <div class="field"><label>備考</label><textarea id="c-memo" rows="2" placeholder="例：管理規約でフローリング遮音等級L45以上を指定"></textarea></div>
+  </section>
+
+  <!-- 4. 概算予算の目安 -->
+  <section class="card" id="sec4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>概算予算の目安</h2></div>
+    <div class="field">
+      <label>パターン区分</label>
+      <select id="b-pattern">
+        <option value="">選択してください</option>
+        <option>部分リノベ</option>
+        <option>フルリノベ</option>
+        <option>スケルトンリノベ</option>
+      </select>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>物件価格（万円）</label><input type="number" id="b-price" class="calc" placeholder="例：3500"></div>
+      <div class="field"><label>諸経費（仲介・税等）（万円）</label><input type="number" id="b-cost" class="calc" placeholder="例：250"></div>
+      <div class="field"><label>リノベ費用（概算）（万円）</label><input type="number" id="b-reno" class="calc" placeholder="例：800"></div>
+      <div class="field"><label>月々支払いイメージ（万円）</label><input type="number" id="b-monthly" placeholder="例：9.8"></div>
+      <div class="field"><label>修繕積立金（円／月）</label><input type="number" id="b-reserve" placeholder="例：15000"></div>
+      <div class="field"><label>管理費（円／月）</label><input type="number" id="b-mgmt" placeholder="例：18000"></div>
+    </div>
+    <div class="total-box">
+      <span class="label">総額イメージ</span>
+      <span class="value" id="b-total">0 万円</span>
+    </div>
+  </section>
+
+  <!-- 5. まとめコメント -->
+  <section class="card" id="sec5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>オルガンクラフト まとめコメント</h2></div>
+    <div class="field"><label>総合評価</label></div>
+    <div class="rating-row" id="ratingrow">
+      <div class="rating-btn" data-v="◎"><span class="mark">◎</span><span class="txt">強くおすすめ</span></div>
+      <div class="rating-btn" data-v="○"><span class="mark">○</span><span class="txt">おすすめ</span></div>
+      <div class="rating-btn" data-v="△"><span class="mark">△</span><span class="txt">条件付き</span></div>
+      <div class="rating-btn" data-v="✕"><span class="mark">✕</span><span class="txt">見送り推奨</span></div>
+    </div>
+    <div class="field"><label>この物件の魅力・ポテンシャル</label><textarea id="m-appeal" rows="2" placeholder="例：南向き角部屋で採光良好。フルリノベで資産価値の向上が見込める"></textarea></div>
+    <div class="field"><label>懸念点・クリアすべき課題</label><textarea id="m-concern" rows="2" placeholder="例：配管が鉄管のため更新必須。管理規約でフローリング制限あり"></textarea></div>
+    <div class="field"><label>仲介担当者様へのメモ・次アクション</label><textarea id="m-next" rows="2" placeholder="例：管理規約原本を仲介担当者様へ確認依頼"></textarea></div>
+  </section>
+
+</main>
+
+<footer class="note">
+  <p>※本カルテは、目視のみによる暫定の簡易記録です</p>
+  <p>※案件化後、正式な現地調査が必要となります</p>
+  <p>※管理規約・重要事項説明書と必ず照合ください</p>
+</footer>
+
+<div class="savebar">
+  <button class="btn-save" id="savebtn">保存する（テキスト出力） <span class="kbd">Alt</span>+<span class="kbd">Enter</span></button>
+  <button class="btn-save" id="printbtn" style="background:#fff; color:var(--moss-deep); border:1.4px solid var(--moss);">PDFで保存（印刷）</button>
+</div>
+<div class="toast" id="toast">保存しました</div>
+
+<script>
+// build stamp buttons for each item
+document.querySelectorAll('.item').forEach(item=>{
+  const box = item.querySelector('.stamps');
+  ['ok','caution','ng'].forEach(v=>{
+    const b = document.createElement('div');
+    b.className='stamp';
+    b.dataset.v=v;
+    b.textContent = v==='ok' ? '○' : v==='ng' ? '×' : '△';
+    b.addEventListener('click',()=>{
+      const already = b.classList.contains('active');
+      box.querySelectorAll('.stamp').forEach(s=>s.classList.remove('active'));
+      if(!already) b.classList.add('active');
+    });
+    box.appendChild(b);
+  });
+});
+
+// caution chips toggle
+document.querySelectorAll('#cautionlist .chip').forEach(chip=>{
+  chip.addEventListener('click',()=>chip.classList.toggle('active'));
+});
+
+// rating buttons (single select)
+document.querySelectorAll('#ratingrow .rating-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#ratingrow .rating-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+// budget auto total
+function recalcTotal(){
+  const price = parseFloat(document.getElementById('b-price').value)||0;
+  const cost = parseFloat(document.getElementById('b-cost').value)||0;
+  const reno = parseFloat(document.getElementById('b-reno').value)||0;
+  document.getElementById('b-total').textContent = (price+cost+reno).toLocaleString() + ' 万円';
+}
+document.querySelectorAll('.calc').forEach(el=>el.addEventListener('input',recalcTotal));
+
+// gather data as readable text summary
+function itemLabel(item){
+  return item.querySelector('.item-label').textContent.trim();
+}
+function stampValue(item){
+  const active = item.querySelector('.stamp.active');
+  if(!active) return '未選択';
+  return active.dataset.v==='ok' ? '○' : active.dataset.v==='ng' ? '×' : '△';
+}
+function buildSummary(){
+  const lines = [];
+  lines.push('物件リノベカルテ');
+  lines.push('ORGAN CRAFT — 現地調査記録シート');
+  lines.push('');
+  lines.push('調査日：'+(document.getElementById('f-date').value||'未記入'));
+  lines.push('オルガンクラフト担当：'+(document.getElementById('f-staff').value||'未記入'));
+  lines.push('');
+  lines.push('■1. 物件概要');
+  const p = id=>document.getElementById(id).value || '未記入';
+  lines.push('物件名：'+p('p-name'));
+  lines.push('所在地：'+p('p-address'));
+  lines.push('価格：'+p('p-price')+'万円');
+  lines.push('専有面積：'+p('p-area')+'㎡');
+  lines.push('築年数：'+p('p-age')+'年');
+  lines.push('構造：'+p('p-structure'));
+  lines.push('階数／総階数：'+p('p-floor'));
+  lines.push('向き：'+p('p-direction'));
+  lines.push('仲介会社・ご担当者様：'+p('p-agent'));
+  lines.push('物件URL／物件番号：'+p('p-url'));
+  lines.push('');
+  lines.push('■2. リノベ自由度');
+  document.querySelectorAll('.subgroup').forEach(group=>{
+    lines.push('【'+group.dataset.group+'】');
+    group.querySelectorAll('.item').forEach(item=>{
+      const memo = item.querySelector('.item-memo input').value;
+      lines.push('　'+itemLabel(item)+'：'+stampValue(item) + (memo ? '（メモ：'+memo+'）' : ''));
+    });
+  });
+  lines.push('');
+  lines.push('■3. 物件注意点');
+  const activeChips = [...document.querySelectorAll('#cautionlist .chip.active')].map(c=>c.childNodes[0].textContent.trim());
+  lines.push(activeChips.length ? activeChips.join('、') : '該当なし');
+  const cmemo = document.getElementById('c-memo').value;
+  if(cmemo) lines.push('備考：'+cmemo);
+  lines.push('');
+  lines.push('■4. 概算予算の目安');
+  lines.push('パターン区分：'+p('b-pattern'));
+  lines.push('物件価格：'+p('b-price')+'万円');
+  lines.push('諸経費：'+p('b-cost')+'万円');
+  lines.push('リノベ費用（概算）：'+p('b-reno')+'万円');
+  lines.push('総額イメージ：'+document.getElementById('b-total').textContent);
+  lines.push('月々支払いイメージ：'+p('b-monthly')+'万円');
+  lines.push('修繕積立金：'+p('b-reserve')+'円/月');
+  lines.push('管理費：'+p('b-mgmt')+'円/月');
+  lines.push('');
+  lines.push('■5. オルガンクラフト まとめコメント');
+  const rating = document.querySelector('#ratingrow .rating-btn.active');
+  lines.push('総合評価：'+(rating ? rating.dataset.v : '未選択'));
+  lines.push('魅力・ポテンシャル：'+p('m-appeal'));
+  lines.push('懸念点・課題：'+p('m-concern'));
+  lines.push('次アクション：'+p('m-next'));
+  return lines.join('\n');
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function saveSummary(){
+  const text = buildSummary();
+  // download as text file
+  const blob = new Blob([text], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const name = (document.getElementById('p-name').value || 'reno-carte').replace(/[\\/:*?"<>|]/g,'');
+  a.href = url;
+  a.download = name + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  // also try clipboard copy
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>{
+      showToast('保存しました（クリップボードにもコピー済み）');
+    }).catch(()=>{
+      showToast('保存しました');
+    });
+  } else {
+    showToast('保存しました');
+  }
+}
+
+document.getElementById('savebtn').addEventListener('click', saveSummary);
+document.getElementById('printbtn').addEventListener('click', ()=>window.print());
+
+document.addEventListener('keydown', (e)=>{
+  if(e.altKey && e.key==='Enter'){
+    e.preventDefault();
+    saveSummary();
+  }
+});
+</script>
+</body>
+</html>
